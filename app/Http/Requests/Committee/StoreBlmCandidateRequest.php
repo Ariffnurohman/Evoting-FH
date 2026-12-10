@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Requests\Committee;
+
+use App\Models\Election;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreBlmCandidateRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        if ($this->user()?->role !== 'committee') {
+            return false;
+        }
+
+        $blmElection = Election::where('type', 'blm')->latest('id')->first();
+
+        return $blmElection !== null && ! in_array($blmElection->status, ['open', 'closed'], true);
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'name' => trim((string) $this->input('name')),
+            'vision' => trim((string) $this->input('vision')),
+            'mission' => trim((string) $this->input('mission')),
+        ]);
+    }
+
+    public function rules(): array
+    {
+        $blmElection = Election::where('type', 'blm')->latest('id')->first();
+        $electionId = $blmElection?->id ?? 0;
+
+        return [
+            'candidate_number' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:99',
+                Rule::unique('candidates', 'candidate_number')->where('election_id', $electionId),
+            ],
+            'name' => ['required', 'string', 'max:255'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'vision' => ['required', 'string', 'max:5000'],
+            'mission' => ['required', 'string', 'max:10000'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'candidate_number.required' => 'Nomor urut kandidat BLM wajib diisi.',
+            'candidate_number.integer' => 'Nomor urut harus berupa angka.',
+            'candidate_number.min' => 'Nomor urut minimal 1.',
+            'candidate_number.unique' => 'Nomor urut tersebut sudah digunakan oleh calon anggota BLM lain.',
+            'name.required' => 'Nama lengkap calon anggota BLM wajib diisi.',
+            'photo.image' => 'File foto kandidat harus berupa gambar.',
+            'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+            'vision.required' => 'Visi calon anggota BLM wajib diisi.',
+            'mission.required' => 'Misi calon anggota BLM wajib diisi.',
+        ];
+    }
+}

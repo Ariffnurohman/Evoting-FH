@@ -2,22 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Announcement extends Model
 {
-    protected $fillable = [
-        'user_id',
-        'title',
-        'content',
-        'is_published',
-    ];
+    use HasFactory;
+
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {
         return [
             'is_published' => 'boolean',
+            'published_at' => 'datetime',
         ];
     }
 

@@ -13,6 +13,7 @@ class Student extends Model
         'faculty',
         'phone',
         'student_status',
+        'voter_stage',
     ];
 
     public function user(): BelongsTo

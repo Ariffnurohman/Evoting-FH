@@ -37,9 +37,9 @@ class UpdateStudentRequest extends FormRequest
             'study_program' => ['required', 'string', 'max:100'],
             'faculty' => ['required', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'student_status' => ['required', Rule::in(['active', 'inactive', 'leave', 'graduated'])],
+            'student_status' => ['required', 'in:active,leave,inactive,graduated'],
+            'voter_stage' => ['required', 'in:dps,dpt,non_pemilih'],
             'is_active' => ['required', 'boolean'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
     }
 

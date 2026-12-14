@@ -34,15 +34,9 @@
                         <label for="nim" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             NIM <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="nim"
-                            type="text"
-                            name="nim"
-                            value="{{ old('nim') }}"
-                            required
+                        <input id="nim" type="text" name="nim" value="{{ old('nim') }}" required
                             placeholder="Contoh: 230002"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Nama Lengkap -->
@@ -50,30 +44,20 @@
                         <label for="name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Nama Lengkap <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="name"
-                            type="text"
-                            name="name"
-                            value="{{ old('name') }}"
-                            required
+                        <input id="name" type="text" name="name" value="{{ old('name') }}" required
                             placeholder="Nama lengkap sesuai KTM"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Program Studi -->
                     <div>
-                        <label for="study_program" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        <label for="study_program"
+                            class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Program Studi <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="study_program"
-                            type="text"
-                            name="study_program"
-                            value="{{ old('study_program', 'Ilmu Hukum') }}"
-                            required
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                        <input id="study_program" type="text" name="study_program"
+                            value="{{ old('study_program', 'Ilmu Hukum') }}" required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Fakultas -->
@@ -81,14 +65,9 @@
                         <label for="faculty" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Fakultas <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="faculty"
-                            type="text"
-                            name="faculty"
-                            value="{{ old('faculty', 'Fakultas Hukum') }}"
+                        <input id="faculty" type="text" name="faculty" value="{{ old('faculty', 'Fakultas Hukum') }}"
                             required
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Email Opsional -->
@@ -96,14 +75,9 @@
                         <label for="email" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Email <span class="text-slate-400 font-normal">(Opsional)</span>
                         </label>
-                        <input
-                            id="email"
-                            type="email"
-                            name="email"
-                            value="{{ old('email') }}"
+                        <input id="email" type="email" name="email" value="{{ old('email') }}"
                             placeholder="mahasiswa@contoh.ac.id"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Nomor Telepon Opsional -->
@@ -111,26 +85,18 @@
                         <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Nomor WhatsApp / HP <span class="text-slate-400 font-normal">(Opsional)</span>
                         </label>
-                        <input
-                            id="phone"
-                            type="text"
-                            name="phone"
-                            value="{{ old('phone') }}"
-                            placeholder="0812xxxxxxxx"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                        <input id="phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="0812xxxxxxxx"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Status Kemahasiswaan -->
                     <div>
-                        <label for="student_status" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        <label for="student_status"
+                            class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Status Kemahasiswaan <span class="text-red-500">*</span>
                         </label>
-                        <select
-                            id="student_status"
-                            name="student_status"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                        <select id="student_status" name="student_status"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                             <option value="active" @selected(old('student_status', 'active') === 'active')>Aktif</option>
                             <option value="leave" @selected(old('student_status') === 'leave')>Cuti Akademik</option>
                             <option value="inactive" @selected(old('student_status') === 'inactive')>Nonaktif</option>
@@ -138,16 +104,41 @@
                         </select>
                     </div>
 
+                    @php
+                        $currentVoterStage = old('voter_stage', $student->student->voter_stage ?? 'dps');
+                    @endphp
+
+                    <div>
+                        <label for="voter_stage"
+                            class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                            Tahap Pemilih (DPS / DPT) <span class="text-red-500">*</span>
+                        </label>
+                        <select id="voter_stage" name="voter_stage"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
+                            <option value="dps" {{ $currentVoterStage === 'dps' ? 'selected' : '' }}>
+                                DPS (Daftar Pemilih Sementara — Wajib Registrasi Ulang OTP)
+                            </option>
+                            <option value="dpt" {{ $currentVoterStage === 'dpt' ? 'selected' : '' }}>
+                                DPT (Daftar Pemilih Tetap — Sah Memilih)
+                            </option>
+                            <option value="non_pemilih" {{ $currentVoterStage === 'non_pemilih' ? 'selected' : '' }}>
+                                Non-Pemilih (Tidak Berhak Memilih)
+                            </option>
+                        </select>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            Jika <strong>Status Kemahasiswaan</strong> diubah ke Cuti/Nonaktif/Lulus, sistem otomatis
+                            menetapkan status menjadi <strong>Non-Pemilih</strong>.
+                        </p>
+                    </div>
+
                     <!-- Status Akun Login -->
                     <div>
-                        <label for="is_active" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        <label for="is_active"
+                            class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Status Akses Login <span class="text-red-500">*</span>
                         </label>
-                        <select
-                            id="is_active"
-                            name="is_active"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                        <select id="is_active" name="is_active"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                             <option value="1" @selected(old('is_active', '1') == '1')>Aktif (Diizinkan Login)</option>
                             <option value="0" @selected(old('is_active') == '0')>Nonaktif (Diblokir)</option>
                         </select>
@@ -155,42 +146,33 @@
 
                     <!-- Password -->
                     <div>
-                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        <label for="password"
+                            class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Password Awal <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="password"
-                            type="password"
-                            name="password"
-                            required
-                            placeholder="Minimal 8 karakter"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                        <input id="password" type="password" name="password" required placeholder="Minimal 8 karakter"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
                     <!-- Konfirmasi Password -->
                     <div>
-                        <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        <label for="password_confirmation"
+                            class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Konfirmasi Password <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            id="password_confirmation"
-                            type="password"
-                            name="password_confirmation"
-                            required
+                        <input id="password_confirmation" type="password" name="password_confirmation" required
                             placeholder="Ulangi password awal"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                     <a href="{{ route('admin.students.index') }}"
-                       class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+                        class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
                         Batal
                     </a>
                     <button type="submit"
-                            class="px-6 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                        class="px-6 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                         Simpan Data Mahasiswa
                     </button>
                 </div>

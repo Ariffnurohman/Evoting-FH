@@ -35,6 +35,7 @@ class StoreStudentRequest extends FormRequest
             'student_status' => ['required', Rule::in(['active', 'inactive', 'leave', 'graduated'])],
             'is_active' => ['required', 'boolean'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'voter_stage' => ['nullable', 'in:dps,dpt,non_pemilih'],
         ];
     }
 

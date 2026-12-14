@@ -65,11 +65,6 @@
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('admin.students.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Data Mahasiswa</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Data Mahasiswa</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 11</span>
-                            </div>
                         @endif
 
                         @if (Route::has('admin.elections.index'))
@@ -77,11 +72,6 @@
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('admin.elections.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Periode & Jadwal</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Periode & Jadwal</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 11+</span>
-                            </div>
                         @endif
 
                         @if (Route::has('admin.results.index'))
@@ -89,11 +79,20 @@
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('admin.results.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Rekapitulasi & Pengesahan</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Rekapitulasi Hasil</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 16</span>
-                            </div>
+                        @endif
+
+                        @if (Route::has('admin.announcements.index'))
+                            <a href="{{ route('admin.announcements.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('admin.announcements.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
+                                <span>Pengumuman</span>
+                            </a>
+                        @endif
+
+                        @if (Route::has('admin.audit-logs.index'))
+                            <a href="{{ route('admin.audit-logs.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('admin.audit-logs.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
+                                <span>Audit Log Sistem</span>
+                            </a>
                         @endif
 
                     @elseif ($user->role === 'committee')
@@ -106,18 +105,13 @@
                             <span>Dashboard Panitia</span>
                         </a>
 
-                        <p class="px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Pengelolaan Kandidat</p>
+                        <p class="px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Pengelolaan & Hasil</p>
 
                         @if (Route::has('committee.bem.candidates.index'))
                             <a href="{{ route('committee.bem.candidates.index') }}"
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('committee.bem.candidates.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Kandidat BEM</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Kandidat BEM</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 12</span>
-                            </div>
                         @endif
 
                         @if (Route::has('committee.blm.candidates.index'))
@@ -125,11 +119,13 @@
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('committee.blm.candidates.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Kandidat BLM</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Kandidat BLM</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 13</span>
-                            </div>
+                        @endif
+
+                        @if (Route::has('committee.results.index'))
+                            <a href="{{ route('committee.results.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('committee.results.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
+                                <span>Rekapitulasi Hasil</span>
+                            </a>
                         @endif
 
                     @elseif ($user->role === 'student')
@@ -149,11 +145,6 @@
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('student.voting.bem.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Voting BEM</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Voting BEM</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 14</span>
-                            </div>
                         @endif
 
                         @if (Route::has('student.voting.blm.index'))
@@ -161,11 +152,6 @@
                                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('student.voting.blm.*') ? 'bg-[#C9A227] text-[#0B1F3A] font-semibold' : 'text-slate-200 hover:bg-white/10' }}">
                                 <span>Voting BLM</span>
                             </a>
-                        @else
-                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-400 cursor-not-allowed">
-                                <span>Voting BLM</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">Tahap 15</span>
-                            </div>
                         @endif
                     @endif
                 </nav>

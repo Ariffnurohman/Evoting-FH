@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — E-Voting BEM & BLM Fakultas Hukum</title>
+    <title>@yield('title', 'Dashboard') — KPUM FAKULTAS HUKUM</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased">
@@ -34,7 +34,7 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="text-sm font-bold tracking-tight text-white leading-tight">E-VOTING FH</p>
+                            <p class="text-sm font-bold tracking-tight text-white leading-tight">KPUM FAKULTAS HUKUM</p>
                             <p class="text-[11px] text-[#C9A227] font-medium">BEM & BLM Fakultas Hukum</p>
                         </div>
                     </div>

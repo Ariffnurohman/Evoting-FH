@@ -2,7 +2,7 @@
 
 @section('title', 'Tambah Paslon BEM')
 @section('page_title', 'Tambah Pasangan Calon BEM')
-@section('page_subtitle', 'Lengkapi biodata Ketua, Wakil Ketua, foto resmi, serta visi dan misi pasangan calon.')
+@section('page_subtitle', 'Lengkapi nomor urut, nama calon Ketua & Wakil Ketua BEM, foto resmi, serta visi dan misi.')
 
 @section('content')
     <div class="max-w-3xl">
@@ -28,7 +28,7 @@
                     </div>
                 @endif
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
                     <!-- Nomor Urut -->
                     <div>
                         <label for="candidate_number" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
@@ -46,23 +46,15 @@
                         >
                     </div>
 
-                    <!-- Foto Paslon -->
-                    <div class="sm:col-span-2">
-                        <label for="photo" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Foto Pasangan Calon <span class="text-slate-400 font-normal">(JPG/PNG/WEBP, Maks 2MB)</span>
-                        </label>
-                        <input
-                            id="photo"
-                            type="file"
-                            name="photo"
-                            accept="image/jpeg,image/png,image/webp"
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0B1F3A] file:text-white hover:file:bg-[#132F56]"
-                        >
-                    </div>
+                    <!-- Foto Pasangan Calon + Editor Crop -->
+                    @include('committee.partials.photo-cropper', [
+                        'label' => 'Foto Pasangan Calon BEM',
+                        'isEdit' => false,
+                    ])
                 </div>
 
+                <!-- Nama Calon Ketua & Wakil Ketua BEM -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <!-- Nama Calon Ketua BEM -->
                     <div>
                         <label for="chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Nama Calon Ketua BEM <span class="text-red-500">*</span>
@@ -73,12 +65,11 @@
                             name="chairman_name"
                             value="{{ old('chairman_name') }}"
                             required
-                            placeholder="Nama lengkap Calon Ketua BEM"
+                            placeholder="Nama lengkap calon Ketua BEM"
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                         >
                     </div>
 
-                    <!-- Nama Calon Wakil Ketua BEM -->
                     <div>
                         <label for="vice_chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Nama Calon Wakil Ketua BEM <span class="text-red-500">*</span>
@@ -89,7 +80,7 @@
                             name="vice_chairman_name"
                             value="{{ old('vice_chairman_name') }}"
                             required
-                            placeholder="Nama lengkap Calon Wakil Ketua BEM"
+                            placeholder="Nama lengkap calon Wakil Ketua BEM"
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                         >
                     </div>
@@ -98,14 +89,14 @@
                 <!-- Visi -->
                 <div>
                     <label for="vision" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Visi Pasangan Calon <span class="text-red-500">*</span>
+                        Visi Pasangan Calon BEM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="vision"
                         name="vision"
                         rows="3"
                         required
-                        placeholder="Tuliskan visi pasangan calon BEM..."
+                        placeholder="Tuliskan visi pasangan calon Ketua & Wakil Ketua BEM..."
                         class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                     >{{ old('vision') }}</textarea>
                 </div>
@@ -113,14 +104,14 @@
                 <!-- Misi -->
                 <div>
                     <label for="mission" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Misi Pasangan Calon <span class="text-red-500">*</span>
+                        Misi Pasangan Calon BEM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="mission"
                         name="mission"
                         rows="5"
                         required
-                        placeholder="Tuliskan poin-poin misi pasangan calon BEM..."
+                        placeholder="Tuliskan poin-poin misi pasangan calon Ketua & Wakil Ketua BEM..."
                         class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                     >{{ old('mission') }}</textarea>
                 </div>

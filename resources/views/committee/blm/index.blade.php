@@ -2,7 +2,7 @@
 
 @section('title', 'Kelola Kandidat BLM')
 @section('page_title', 'Pengelolaan Kandidat BLM')
-@section('page_subtitle', 'Input data calon anggota Badan Legislatif Mahasiswa (BLM), unggah foto, dan lakukan verifikasi berkas.')
+@section('page_subtitle', 'Input data pasangan calon Ketua & Wakil Ketua BLM, unggah foto, dan lakukan verifikasi berkas.')
 
 @section('content')
     <!-- Banner Status Periode & Penguncian -->
@@ -23,15 +23,15 @@
                 </div>
                 <p class="text-xs text-slate-500">
                     @if ($isLocked)
-                        Pemilihan sedang berlangsung atau telah ditutup. Perubahan dan penghapusan kandidat dinonaktifkan demi integritas pemilihan.
+                        Pemilihan sedang berlangsung atau telah ditutup. Perubahan dan penghapusan pasangan calon dinonaktifkan demi integritas pemilihan.
                     @else
-                        Pastikan seluruh calon anggota BLM telah diverifikasi sebelum Admin membuka jadwal voting.
+                        Pastikan seluruh pasangan calon Ketua &amp; Wakil Ketua BLM telah diverifikasi sebelum Admin membuka jadwal voting.
                     @endif
                 </p>
             @else
                 <p class="text-sm font-bold text-amber-800">Periode Pemilihan BLM Belum Tersedia</p>
                 <p class="text-xs text-slate-600 mt-0.5">
-                    Silakan hubungi Administrator untuk membuat periode pemilihan BLM terlebih dahulu sebelum menambahkan kandidat.
+                    Silakan hubungi Administrator untuk membuat periode pemilihan BLM terlebih dahulu sebelum menambahkan pasangan calon.
                 </p>
             @endif
         </div>
@@ -42,17 +42,17 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Tambah Calon BLM</span>
+                <span>Tambah Paslon BLM</span>
             </a>
         @endif
     </div>
 
-    <!-- Daftar Card Calon Anggota BLM -->
+    <!-- Daftar Card Pasangan Calon Ketua & Wakil Ketua BLM -->
     @if ($candidates->isEmpty())
         <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-            <p class="text-sm font-semibold text-slate-700">Belum Ada Calon Anggota BLM</p>
+            <p class="text-sm font-semibold text-slate-700">Belum Ada Pasangan Calon BLM</p>
             <p class="text-xs text-slate-500 mt-1">
-                Klik tombol <strong>Tambah Calon BLM</strong> di kanan atas untuk mendaftarkan calon anggota Badan Legislatif Mahasiswa.
+                Klik tombol <strong>Tambah Paslon BLM</strong> di kanan atas untuk mendaftarkan pasangan calon Ketua dan Wakil Ketua BLM.
             </p>
         </div>
     @else
@@ -77,25 +77,32 @@
                             @endif
                         </div>
 
-                        <!-- Profil Kandidat Perseorangan -->
-                        <div class="p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                        <!-- Profil Pasangan Calon Ketua & Wakil Ketua BLM -->
+                        <div class="p-6 flex flex-col sm:flex-row items-center gap-5">
                             <div class="shrink-0">
                                 @if ($candidate->photo)
-                                    <img src="{{ asset('storage/' . $candidate->photo) }}"
-                                         alt="Foto Kandidat {{ $candidate->name }}"
-                                         class="w-24 h-24 rounded-2xl object-cover border-2 border-[#C9A227] shadow-sm">
+                                    <div class="w-36 h-28 rounded-2xl bg-slate-100 border-2 border-[#C9A227] shadow-sm overflow-hidden">
+                                        <img src="{{ asset('storage/' . $candidate->photo) }}"
+                                             alt="Foto Paslon {{ $candidate->name }}"
+                                             class="w-full h-full object-cover object-top">
+                                    </div>
                                 @else
-                                    <div class="w-24 h-24 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-xs font-semibold">
+                                    <div class="w-36 h-28 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-xs font-semibold">
                                         <span>Tanpa</span>
                                         <span>Foto</span>
                                     </div>
                                 @endif
                             </div>
 
-                            <div class="space-y-1.5 flex-1 min-w-0 text-center sm:text-left">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calon Anggota BLM</p>
-                                <p class="text-lg font-bold text-[#0B1F3A]">{{ $candidate->name }}</p>
-                                <p class="text-xs text-slate-500">Kandidat perseorangan pemilihan legislatif mahasiswa Fakultas Hukum.</p>
+                            <div class="space-y-2.5 flex-1 min-w-0 text-center sm:text-left">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calon Ketua BLM</p>
+                                    <p class="text-base font-bold text-[#0B1F3A]">{{ $candidate->chairman_name ?? $candidate->name }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calon Wakil Ketua BLM</p>
+                                    <p class="text-sm font-semibold text-slate-700">{{ $candidate->vice_chairman_name ?? '-' }}</p>
+                                </div>
                             </div>
                         </div>
 
@@ -128,7 +135,7 @@
                                 @else
                                     <button type="submit"
                                             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-                                        Verifikasi Kandidat
+                                        Verifikasi Paslon
                                     </button>
                                 @endif
                             </form>
@@ -141,7 +148,7 @@
 
                                 <form method="POST"
                                       action="{{ route('committee.blm.candidates.destroy', $candidate) }}"
-                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus Calon Anggota BLM No. {{ $candidate->candidate_number }} ({{ addslashes($candidate->name) }})?')">
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus Paslon BLM No. {{ $candidate->candidate_number }} ({{ addslashes($candidate->name) }})?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"

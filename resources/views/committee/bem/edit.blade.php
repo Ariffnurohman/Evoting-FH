@@ -47,29 +47,16 @@
                         >
                     </div>
 
-                    <!-- Ganti Foto Paslon -->
-                    <div class="sm:col-span-2">
-                        <label for="photo" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Ganti Foto Pasangan Calon <span class="text-slate-400 font-normal">(Opsional, Maks 2MB)</span>
-                        </label>
-                        <input
-                            id="photo"
-                            type="file"
-                            name="photo"
-                            accept="image/jpeg,image/png,image/webp"
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0B1F3A] file:text-white hover:file:bg-[#132F56]"
-                        >
-                        @if ($candidate->photo)
-                            <div class="mt-2.5 flex items-center gap-3">
-                                <img src="{{ asset('storage/' . $candidate->photo) }}" alt="Foto Saat Ini" class="w-12 h-12 rounded-xl object-cover border border-slate-300">
-                                <span class="text-[11px] text-slate-500">Foto saat ini tersimpan. Unggah file baru jika ingin menggantinya.</span>
-                            </div>
-                        @endif
-                    </div>
+                    <!-- Ganti / Crop Foto Pasangan Calon -->
+                    @include('committee.partials.photo-cropper', [
+                        'existingPhotoUrl' => $candidate->photo ? asset('storage/' . $candidate->photo) : null,
+                        'label' => 'Foto Pasangan Calon BEM',
+                        'isEdit' => true,
+                    ])
                 </div>
 
+                <!-- Nama Calon Ketua & Wakil Ketua BEM -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <!-- Nama Calon Ketua BEM -->
                     <div>
                         <label for="chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Nama Calon Ketua BEM <span class="text-red-500">*</span>
@@ -78,13 +65,12 @@
                             id="chairman_name"
                             type="text"
                             name="chairman_name"
-                            value="{{ old('chairman_name', $candidate->chairman_name) }}"
+                            value="{{ old('chairman_name', $candidate->chairman_name ?? $candidate->name) }}"
                             required
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                         >
                     </div>
 
-                    <!-- Nama Calon Wakil Ketua BEM -->
                     <div>
                         <label for="vice_chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                             Nama Calon Wakil Ketua BEM <span class="text-red-500">*</span>
@@ -103,7 +89,7 @@
                 <!-- Visi -->
                 <div>
                     <label for="vision" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Visi Pasangan Calon <span class="text-red-500">*</span>
+                        Visi Pasangan Calon BEM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="vision"
@@ -117,7 +103,7 @@
                 <!-- Misi -->
                 <div>
                     <label for="mission" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Misi Pasangan Calon <span class="text-red-500">*</span>
+                        Misi Pasangan Calon BEM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="mission"

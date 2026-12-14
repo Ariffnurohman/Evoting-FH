@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Election;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -46,10 +47,13 @@ class ElectionController extends Controller
         DB::transaction(function () use ($validated) {
             $election = Election::create($validated);
 
+            $startInfo = $election->starts_at ? $election->starts_at->format('d/m/Y H:i') . ' WIB' : 'Belum diatur';
+            $endInfo = $election->ends_at ? $election->ends_at->format('d/m/Y H:i') . ' WIB' : 'Belum diatur';
+
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'create_election',
-                'description' => "Admin membuat periode pemilihan " . strtoupper($election->type) . ": {$election->name} ({$election->academic_year}) dengan status {$election->status}.",
+                'description' => "Admin membuat periode pemilihan " . strtoupper($election->type) . ": {$election->name} ({$election->academic_year}) | Status: {$election->status} | Jadwal: {$startInfo} s/d {$endInfo}.",
             ]);
         });
 
@@ -81,15 +85,55 @@ class ElectionController extends Controller
         DB::transaction(function () use ($election, $validated) {
             $election->update($validated);
 
+            $startInfo = $election->starts_at ? $election->starts_at->format('d/m/Y H:i') . ' WIB' : 'Belum diatur';
+            $endInfo = $election->ends_at ? $election->ends_at->format('d/m/Y H:i') . ' WIB' : 'Belum diatur';
+
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'update_election',
-                'description' => "Admin memperbarui periode pemilihan " . strtoupper($election->type) . ": {$election->name} (Status: {$election->status}).",
+                'description' => "Admin memperbarui periode/jadwal " . strtoupper($election->type) . ": {$election->name} | Status: {$election->status} | Jadwal: {$startInfo} s/d {$endInfo}.",
             ]);
         });
 
         return redirect()->route('admin.elections.index')
-            ->with('status', "Periode pemilihan \"{$election->name}\" berhasil diperbarui.");
+            ->with('status', "Periode dan jadwal pemilihan \"{$election->name}\" berhasil diperbarui.");
+    }
+
+    /**
+     * Memperbarui jadwal mulai & selesai pemilihan secara cepat (untuk hitung mundur Portal Publik).
+     */
+    public function updateSchedule(Request $request, Election $election): RedirectResponse
+    {
+        if ($election->results_published_at !== null) {
+            return redirect()->route('admin.elections.index')
+                ->with('error', 'Jadwal tidak dapat diubah karena hasil pemilihan sudah disahkan dan dipublikasikan.');
+        }
+
+        $validated = $request->validate([
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after:starts_at'],
+        ], [
+            'ends_at.after' => 'Waktu penutupan pemilihan harus lebih akhir daripada waktu mulai pemilihan.',
+        ]);
+
+        DB::transaction(function () use ($election, $validated) {
+            $election->update([
+                'starts_at' => $validated['starts_at'] ?? null,
+                'ends_at' => $validated['ends_at'] ?? null,
+            ]);
+
+            $startInfo = $election->starts_at ? $election->starts_at->format('d/m/Y H:i') . ' WIB' : 'Belum diatur';
+            $endInfo = $election->ends_at ? $election->ends_at->format('d/m/Y H:i') . ' WIB' : 'Belum diatur';
+
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'activity' => 'update_election_schedule',
+                'description' => "Admin mengubah jadwal " . strtoupper($election->type) . " ({$election->name}) menjadi {$startInfo} s/d {$endInfo}.",
+            ]);
+        });
+
+        return redirect()->route('admin.elections.index')
+            ->with('status', "Jadwal pemilihan \"{$election->name}\" berhasil diperbarui.");
     }
 
     /**
@@ -118,9 +162,14 @@ class ElectionController extends Controller
             ]);
         });
 
-        $label = match ($newStatus) {
-            'open' => 'DIBUKA (Bilik suara aktif untuk mahasiswa)',
-            'closed' => 'DITUTUP (Pemungutan suara dihentikan & siap disahkan)',
+        $isScheduledFuture = $newStatus === 'open'
+            && $election->starts_at !== null
+            && Carbon::now()->lt($election->starts_at);
+
+        $label = match (true) {
+            $isScheduledFuture => 'TERJADWAL (Hitung mundur menuju waktu mulai tampil di Portal Publik)',
+            $newStatus === 'open' => 'DIBUKA (Bilik suara aktif untuk mahasiswa)',
+            $newStatus === 'closed' => 'DITUTUP (Pemungutan suara dihentikan & siap disahkan)',
             default => 'DRAFT (Tahap persiapan)',
         };
 

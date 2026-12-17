@@ -2,7 +2,7 @@
 
 @section('title', 'Buat Pengumuman')
 @section('page_title', 'Buat Pengumuman Baru')
-@section('page_subtitle', 'Publikasikan informasi resmi terkait pemilihan BEM & BLM Fakultas Hukum.')
+@section('page_subtitle', 'Publikasikan informasi resmi, surat keputusan, atau berita acara pemilihan BEM & BLM Fakultas Hukum.')
 
 @section('content')
     <div class="max-w-3xl">
@@ -14,7 +14,7 @@
                 </a>
             </div>
 
-            <form method="POST" action="{{ route('admin.announcements.store') }}" class="p-6 space-y-5">
+            <form method="POST" action="{{ route('admin.announcements.store') }}" enctype="multipart/form-data" class="p-6 space-y-5">
                 @csrf
 
                 @if ($errors->any())
@@ -32,7 +32,7 @@
                         Judul Pengumuman <span class="text-red-500">*</span>
                     </label>
                     <input id="title" type="text" name="title" value="{{ old('title') }}" required
-                           placeholder="Contoh: Jadwal Pemungutan Suara & Tata Cara Penggunaan Bilik Suara Elektronik"
+                           placeholder="Contoh: Surat Keputusan Hasil Verifikasi Berkas Calon Anggota BLM-KM FH"
                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                 </div>
 
@@ -40,9 +40,44 @@
                     <label for="content" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
                         Isi Pengumuman <span class="text-red-500">*</span>
                     </label>
-                    <textarea id="content" name="content" rows="7" required
+                    <textarea id="content" name="content" rows="6" required
                               placeholder="Tuliskan isi pengumuman secara lengkap..."
                               class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">{{ old('content') }}</textarea>
+                </div>
+
+                <div>
+                    <label for="image" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        Gambar / Poster Pengumuman <span class="text-slate-400 font-normal">(Opsional, JPG/PNG/WEBP, maks. 4 MB)</span>
+                    </label>
+                    <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp"
+                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#0B1F3A] hover:file:bg-slate-200 cursor-pointer">
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div>
+                        <p class="text-xs font-bold text-[#0B1F3A]">Lampiran Dokumen Google Drive (Opsional)</p>
+                        <p class="text-[11px] text-slate-500">Gunakan untuk menautkan Surat Keputusan (SK), Berita Acara, atau lampiran resmi lainnya.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="document_label" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Jenis Dokumen
+                            </label>
+                            <input id="document_label" type="text" name="document_label" value="{{ old('document_label') }}"
+                                   placeholder="Surat Keputusan / Berita Acara"
+                                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="drive_url" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Link Google Drive
+                            </label>
+                            <input id="drive_url" type="url" name="drive_url" value="{{ old('drive_url') }}"
+                                   placeholder="https://drive.google.com/file/d/..."
+                                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
+                        </div>
+                    </div>
                 </div>
 
                 <div>

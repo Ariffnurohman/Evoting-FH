@@ -41,17 +41,22 @@
     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <!-- Form Impor CSV -->
         <form method="POST" action="{{ route('admin.students.import') }}" enctype="multipart/form-data"
-              class="flex flex-wrap items-center gap-2.5">
+              class="flex flex-col gap-1.5">
             @csrf
-            <input type="file"
-                   name="csv_file"
-                   accept=".csv"
-                   required
-                   class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#0B1F3A] hover:file:bg-slate-200 cursor-pointer">
-            <button type="submit"
-                    class="px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-                Impor CSV Mahasiswa
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <input type="file"
+                       name="csv_file"
+                       accept=".csv"
+                       required
+                       class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#0B1F3A] hover:file:bg-slate-200 cursor-pointer">
+                <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                    Impor CSV Mahasiswa
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+                Filter otomatis: hanya menerima mahasiswa aktif angkatan 23–26 dengan email <strong>@student.unsika.ac.id</strong>.
+            </p>
         </form>
 
         <!-- Tombol Aksi Penetapan DPT & Tambah Mahasiswa -->

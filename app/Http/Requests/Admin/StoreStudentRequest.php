@@ -17,7 +17,7 @@ class StoreStudentRequest extends FormRequest
         $this->merge([
             'nim' => trim((string) $this->input('nim')),
             'name' => trim((string) $this->input('name')),
-            'email' => $this->filled('email') ? trim((string) $this->input('email')) : null,
+            'email' => $this->filled('email') ? strtolower(trim((string) $this->input('email'))) : null,
             'phone' => $this->filled('phone') ? trim((string) $this->input('phone')) : null,
             'is_active' => $this->boolean('is_active'),
         ]);
@@ -28,7 +28,13 @@ class StoreStudentRequest extends FormRequest
         return [
             'nim' => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/', Rule::unique('users', 'nim')],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'ends_with:@student.unsika.ac.id',
+                Rule::unique('users', 'email'),
+            ],
             'study_program' => ['required', 'string', 'max:100'],
             'faculty' => ['required', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:20'],
@@ -46,7 +52,9 @@ class StoreStudentRequest extends FormRequest
             'nim.regex' => 'NIM hanya boleh berisi huruf dan angka tanpa spasi.',
             'nim.unique' => 'NIM tersebut sudah terdaftar pada akun lain.',
             'name.required' => 'Nama lengkap mahasiswa wajib diisi.',
+            'email.required' => 'Email kampus wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
+            'email.ends_with' => 'Email wajib menggunakan domain kampus resmi (@student.unsika.ac.id).',
             'email.unique' => 'Alamat email tersebut sudah digunakan.',
             'study_program.required' => 'Program studi wajib diisi.',
             'faculty.required' => 'Fakultas wajib diisi.',

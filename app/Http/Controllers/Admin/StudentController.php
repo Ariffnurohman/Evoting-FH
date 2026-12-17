@@ -52,7 +52,7 @@ class StudentController extends Controller
         } elseif ($status === 'inactive') {
             $query->where(function ($q) {
                 $q->where('is_active', false)
-                    ->orWhereHas('student', fn($sq) => $sq->where('student_status', '!=', 'active'));
+                    ->orWhereHas('student', fn ($sq) => $sq->where('student_status', '!=', 'active'));
             });
         }
 
@@ -106,6 +106,16 @@ class StudentController extends Controller
     public function store(StoreStudentRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $email = strtolower(trim((string) $validated['email']));
+
+        // Pastikan hanya email kampus resmi UNSIKA yang bisa didaftarkan
+        if (!str_ends_with($email, '@student.unsika.ac.id')) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['email' => 'Email wajib menggunakan email kampus resmi (@student.unsika.ac.id).']);
+        }
+
+        $validated['email'] = $email;
 
         DB::transaction(function () use ($validated) {
             $user = User::create([
@@ -162,9 +172,19 @@ class StudentController extends Controller
         abort_if($student->role !== 'student', 404);
 
         $validated = $request->validated();
+        $email = strtolower(trim((string) $validated['email']));
+
+        // Pastikan hanya email kampus resmi UNSIKA yang bisa digunakan
+        if (!str_ends_with($email, '@student.unsika.ac.id')) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['email' => 'Email wajib menggunakan email kampus resmi (@student.unsika.ac.id).']);
+        }
+
+        $validated['email'] = $email;
         $student->loadMissing('student');
 
-        DB::transaction(function () use ($validated, $student) {
+        DB::transaction(function () use ($validated, $student, $request) {
             $userData = [
                 'nim' => $validated['nim'],
                 'name' => $validated['name'],
@@ -188,7 +208,7 @@ class StudentController extends Controller
             } else {
                 $voterStage = in_array($currentStage, ['dps', 'dpt'], true) ? $currentStage : 'dps';
             }
-            
+
             $profile = Student::firstOrNew(['user_id' => $student->id]);
             $profile->forceFill([
                 'user_id' => $student->id,
@@ -246,7 +266,7 @@ class StudentController extends Controller
         $dpsProfiles = Student::with('user')
             ->where('student_status', 'active')
             ->where('voter_stage', 'dps')
-            ->whereHas('user', fn($q) => $q->where('role', 'student'))
+            ->whereHas('user', fn ($q) => $q->where('role', 'student'))
             ->get();
 
         if ($dpsProfiles->isEmpty()) {
@@ -278,7 +298,8 @@ class StudentController extends Controller
     }
 
     /**
-     * Mengimpor data mahasiswa (termasuk file CSV 1.200 data) secara massal.
+     * Mengimpor data mahasiswa melalui file CSV
+     * (otomatis deteksi delimiter, filter angkatan 23–26, status Aktif, dan email @student.unsika.ac.id).
      */
     public function importCsv(Request $request): RedirectResponse
     {
@@ -292,7 +313,13 @@ class StudentController extends Controller
 
         $path = $request->file('csv_file')->getRealPath();
         $handle = fopen($path, 'r');
-        $header = fgetcsv($handle);
+
+        // Deteksi otomatis pemisah kolom CSV (titik koma ';' dari Excel Indonesia atau koma ',')
+        $firstLine = fgets($handle);
+        $delimiter = ($firstLine !== false && str_contains($firstLine, ';')) ? ';' : ',';
+        rewind($handle);
+
+        $header = fgetcsv($handle, 0, $delimiter);
 
         if (!$header) {
             fclose($handle);
@@ -303,9 +330,12 @@ class StudentController extends Controller
 
         // Normalisasi header kolom & hapus BOM UTF-8 jika ada
         $header = array_map(
-            fn($col) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $col))),
+            fn ($col) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $col))),
             $header
         );
+
+        // Daftar 2 digit awal NIM/NPM angkatan yang berhak ikut pemilihan (2023–2026)
+        $allowedBatches = ['23', '24', '25', '26'];
 
         // Hash password 1 kali di luar loop agar impor ribuan baris selesai dalam hitungan detik
         $defaultPasswordHash = Hash::make('password');
@@ -318,33 +348,68 @@ class StudentController extends Controller
         $hasClassYear = Schema::hasColumn('students', 'class_year');
 
         $importedCount = 0;
+        $skippedBatchCount = 0;
+        $skippedInactiveCount = 0;
+        $skippedEmailCount = 0;
 
-        DB::transaction(function () use ($handle, $header, $defaultPasswordHash, $hasNimOnStudents, $hasNameOnStudents, $hasFaculty, $hasSemester, $hasAngkatan, $hasClassYear, &$importedCount) {
-            while (($row = fgetcsv($handle)) !== false) {
+        DB::transaction(function () use (
+            $handle,
+            $header,
+            $delimiter,
+            $allowedBatches,
+            $defaultPasswordHash,
+            $hasNimOnStudents,
+            $hasNameOnStudents,
+            $hasFaculty,
+            $hasSemester,
+            $hasAngkatan,
+            $hasClassYear,
+            &$importedCount,
+            &$skippedBatchCount,
+            &$skippedInactiveCount,
+            &$skippedEmailCount
+        ) {
+            while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
                 if (count($row) !== count($header)) {
                     continue;
                 }
 
                 $data = array_combine($header, array_map('trim', $row));
-                $nim = $data['nim'] ?? null;
+                $nim = $data['nim'] ?? $data['npm'] ?? null;
                 $nama = $data['nama'] ?? null;
-                $email = !empty($data['email']) ? $data['email'] : ($nim ? "{$nim}@student.fh.ac.id" : null);
+                $emailRaw = strtolower(trim((string) ($data['email'] ?? '')));
+                $email = $emailRaw !== '' ? $emailRaw : ($nim ? "{$nim}@student.unsika.ac.id" : null);
+                $studyProgram = $data['program_studi'] ?? $data['program studi'] ?? 'S1 - Ilmu Hukum';
 
                 if (!$nim || !$nama) {
                     continue;
                 }
 
-                $studentStatus = in_array($data['status_mahasiswa'] ?? '', ['active', 'leave', 'inactive'], true)
-                    ? $data['status_mahasiswa']
-                    : 'active';
+                // 1. Filter otomatis: hanya angkatan 23, 24, 25, dan 26 (berdasarkan 2 digit pertama NPM/NIM)
+                $batchPrefix = substr((string) $nim, 0, 2);
+                if (!in_array($batchPrefix, $allowedBatches, true)) {
+                    $skippedBatchCount++;
+                    continue;
+                }
 
+                // 2. Filter otomatis: hanya mahasiswa berstatus Aktif (mendukung 'aktif' atau 'active')
+                $rawStatus = strtolower(trim((string) ($data['status_mahasiswa'] ?? $data['status'] ?? 'aktif')));
+                $isActiveStudent = in_array($rawStatus, ['aktif', 'active'], true);
+                if (!$isActiveStudent) {
+                    $skippedInactiveCount++;
+                    continue;
+                }
+
+                // 3. Filter otomatis: hanya terima email kampus resmi @student.unsika.ac.id
+                if (!$email || !str_ends_with($email, '@student.unsika.ac.id')) {
+                    $skippedEmailCount++;
+                    continue;
+                }
+
+                $studentStatus = 'active';
                 $voterStage = in_array($data['status_pemilih'] ?? '', ['dps', 'dpt', 'non_pemilih'], true)
                     ? $data['status_pemilih']
-                    : ($studentStatus === 'active' ? 'dps' : 'non_pemilih');
-
-                if ($studentStatus !== 'active') {
-                    $voterStage = 'non_pemilih';
-                }
+                    : 'dps';
 
                 $user = User::firstOrNew(['nim' => $nim]);
                 if (!$user->exists) {
@@ -356,12 +421,16 @@ class StudentController extends Controller
                     'name' => $nama,
                     'email' => $email,
                     'role' => 'student',
-                    'is_active' => $studentStatus === 'active',
+                    'is_active' => true,
                 ])->save();
+
+                $angkatanValue = isset($data['angkatan']) && $data['angkatan'] !== ''
+                    ? (int) $data['angkatan']
+                    : (int) ('20' . $batchPrefix);
 
                 $profileData = [
                     'user_id' => $user->id,
-                    'study_program' => $data['program_studi'] ?? 'Ilmu Hukum',
+                    'study_program' => $studyProgram,
                     'student_status' => $studentStatus,
                     'voter_stage' => $voterStage,
                 ];
@@ -378,11 +447,11 @@ class StudentController extends Controller
                 if ($hasSemester && isset($data['semester'])) {
                     $profileData['semester'] = (int) $data['semester'];
                 }
-                if ($hasAngkatan && isset($data['angkatan'])) {
-                    $profileData['angkatan'] = (int) $data['angkatan'];
+                if ($hasAngkatan) {
+                    $profileData['angkatan'] = $angkatanValue;
                 }
-                if ($hasClassYear && isset($data['angkatan'])) {
-                    $profileData['class_year'] = (int) $data['angkatan'];
+                if ($hasClassYear) {
+                    $profileData['class_year'] = $angkatanValue;
                 }
 
                 $profile = Student::firstOrNew(['user_id' => $user->id]);
@@ -394,14 +463,14 @@ class StudentController extends Controller
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'import_students_csv',
-                'description' => "Admin mengimpor {$importedCount} data mahasiswa (DPS/DPT) melalui file CSV.",
+                'description' => "Admin mengimpor {$importedCount} data mahasiswa aktif angkatan 23–26 via CSV (dilewati: {$skippedBatchCount} di luar angkatan, {$skippedInactiveCount} tidak aktif, {$skippedEmailCount} email non-UNSIKA).",
             ]);
         });
 
         fclose($handle);
 
         return redirect()->route('admin.students.index')
-            ->with('status', "Berhasil mengimpor {$importedCount} data mahasiswa ke sistem.");
+            ->with('status', "Berhasil mengimpor {$importedCount} mahasiswa aktif angkatan 23–26. Dilewati: {$skippedBatchCount} di luar angkatan 23–26, {$skippedInactiveCount} berstatus non-aktif, dan {$skippedEmailCount} email non-UNSIKA.");
     }
 
     /**

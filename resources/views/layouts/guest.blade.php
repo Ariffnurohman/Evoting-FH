@@ -18,5 +18,7 @@
     <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
         <p>&copy; {{ date('Y') }} Komisi Pemilihan Umum Mahasiswa — Fakultas Hukum. Hak Cipta Dilindungi.</p>
     </footer>
+    
+    @include('partials.chatbot')
 </body>
 </html>

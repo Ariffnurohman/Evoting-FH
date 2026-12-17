@@ -178,30 +178,29 @@ class ElectionController extends Controller
     }
 
     /**
-     * Menghapus periode pemilihan (hanya jika berstatus draft dan belum memiliki suara).
+     * Menghapus periode pemilihan beserta jadwal dan seluruh relasi datanya.
      */
     public function destroy(Election $election): RedirectResponse
     {
-        if ($election->status !== 'draft' || $election->ballots()->exists() || $election->voterParticipations()->exists()) {
-            return redirect()->route('admin.elections.index')
-                ->with('error', 'Periode pemilihan yang sudah dibuka, ditutup, atau memiliki riwayat suara tidak dapat dihapus.');
-        }
-
         $name = $election->name;
         $type = strtoupper($election->type);
+        $status = $election->status;
 
-        DB::transaction(function () use ($election, $name, $type) {
+        DB::transaction(function () use ($election, $name, $type, $status) {
+            // Hapus data turunan terlebih dahulu agar tidak terkena error foreign key constraint
+            $election->ballots()->delete();
+            $election->voterParticipations()->delete();
             $election->candidates()->delete();
             $election->delete();
 
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'delete_election',
-                'description' => "Admin menghapus periode pemilihan draft {$type}: {$name}.",
+                'description' => "Admin menghapus periode pemilihan {$type}: {$name} (Status sebelumnya: {$status}) beserta jadwal dan data terkait.",
             ]);
         });
 
         return redirect()->route('admin.elections.index')
-            ->with('status', "Periode pemilihan \"{$name}\" berhasil dihapus.");
+            ->with('status', "Periode pemilihan \"{$name}\" beserta jadwalnya berhasil dihapus.");
     }
 }

@@ -35,26 +35,41 @@
                 @endphp
 
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="space-y-1.5 flex-1 min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            @if ($isPublished)
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
-                                    Published
-                                </span>
-                            @else
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
-                                    Draft
-                                </span>
-                            @endif
+                    <div class="flex items-start gap-4 flex-1 min-w-0">
+                        @if (! empty($announcement->image))
+                            <img src="{{ asset('storage/' . $announcement->image) }}"
+                                 alt="{{ $announcement->title }}"
+                                 class="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0">
+                        @endif
 
-                            <span class="text-xs text-slate-400">
-                                {{ ($announcement->published_at ?? $announcement->created_at)?->translatedFormat('d M Y, H:i') }} WIB
-                                @if ($announcement->user) &bull; Oleh {{ $announcement->user->name }} @endif
-                            </span>
+                        <div class="space-y-1.5 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if ($isPublished)
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                                        Published
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                        Draft
+                                    </span>
+                                @endif
+
+                                @if (! empty($announcement->drive_url))
+                                    <a href="{{ $announcement->drive_url }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                                        {{ $announcement->document_label ?: 'Link Drive' }} &nearr;
+                                    </a>
+                                @endif
+
+                                <span class="text-xs text-slate-400">
+                                    {{ ($announcement->published_at ?? $announcement->created_at)?->translatedFormat('d M Y, H:i') }} WIB
+                                    @if ($announcement->user) &bull; Oleh {{ $announcement->user->name }} @endif
+                                </span>
+                            </div>
+
+                            <h3 class="text-base font-bold text-[#0B1F3A]">{{ $announcement->title }}</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 whitespace-pre-line">{{ $announcement->content }}</p>
                         </div>
-
-                        <h3 class="text-base font-bold text-[#0B1F3A]">{{ $announcement->title }}</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 whitespace-pre-line">{{ $announcement->content }}</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 shrink-0">

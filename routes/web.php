@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ResultController as AdminResultController;
 use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\VoterReRegistrationController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\Committee\BemCandidateController;
 use App\Http\Controllers\Committee\BlmCandidateController;
 use App\Http\Controllers\Committee\DashboardController as CommitteeDashboardController;
@@ -19,6 +20,11 @@ use Illuminate\Support\Facades\Route;
 
 // Portal Publik Pengunjung (Jadwal, Hitung Mundur, Kandidat & Hasil Resmi Setelah Disahkan)
 Route::get('/', [PublicPortalController::class, 'index'])->name('home');
+
+// Endpoint AI Chatbot (Diletakkan di luar middleware auth agar bisa diakses dari Portal Publik & Login)
+Route::post('/chatbot/ask', [ChatbotController::class, 'ask'])
+    ->middleware('throttle:15,1')
+    ->name('chatbot.ask');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -137,4 +143,7 @@ Route::middleware('auth')->group(function () {
                 ->middleware('throttle:10,1')
                 ->name('voting.blm.store');
         });
+
+        Route::get('/live-count', [App\Http\Controllers\PublicPortalController::class, 'liveCount'])
+    ->name('public.live-count');
 });

@@ -8,9 +8,11 @@ use App\Http\Requests\Admin\UpdateAnnouncementRequest;
 use App\Models\Announcement;
 use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AnnouncementController extends Controller
@@ -29,6 +31,40 @@ class AnnouncementController extends Controller
 
         if (Schema::hasColumn('announcements', 'user_id') && ! $existing) {
             $attributes['user_id'] = Auth::id();
+        }
+
+        if (Schema::hasColumn('announcements', 'image')) {
+            if (($validated['image'] ?? null) instanceof UploadedFile) {
+                if (! empty($existing?->image)) {
+                    Storage::disk('public')->delete($existing->image);
+                }
+                $attributes['image'] = $validated['image']->store('announcements', 'public');
+            } elseif (! empty($validated['remove_image'])) {
+                if (! empty($existing?->image)) {
+                    Storage::disk('public')->delete($existing->image);
+                }
+                $attributes['image'] = null;
+            } elseif ($existing) {
+                $attributes['image'] = $existing->image;
+            }
+        }
+
+        if (Schema::hasColumn('announcements', 'drive_url')) {
+            $driveUrl = $validated['drive_url'] ?? ($existing ? null : null);
+            $attributes['drive_url'] = $driveUrl;
+        }
+
+        if (Schema::hasColumn('announcements', 'document_label')) {
+            $driveUrl = $attributes['drive_url'] ?? ($validated['drive_url'] ?? null);
+            $label = $validated['document_label'] ?? null;
+
+            if ($driveUrl && ! $label) {
+                $label = 'Dokumen Resmi (Google Drive)';
+            } elseif (! $driveUrl) {
+                $label = null;
+            }
+
+            $attributes['document_label'] = $label;
         }
 
         if (Schema::hasColumn('announcements', 'status')) {
@@ -74,6 +110,9 @@ class AnnouncementController extends Controller
     public function store(StoreAnnouncementRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image');
+        }
 
         DB::transaction(function () use ($validated) {
             $announcement = Announcement::create($this->buildAttributes($validated));
@@ -103,6 +142,9 @@ class AnnouncementController extends Controller
     public function update(UpdateAnnouncementRequest $request, Announcement $announcement): RedirectResponse
     {
         $validated = $request->validated();
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image');
+        }
 
         DB::transaction(function () use ($announcement, $validated) {
             $announcement->update($this->buildAttributes($validated, $announcement));
@@ -132,6 +174,8 @@ class AnnouncementController extends Controller
             $announcement->update($this->buildAttributes([
                 'title' => $announcement->title,
                 'content' => $announcement->content,
+                'drive_url' => $announcement->drive_url,
+                'document_label' => $announcement->document_label,
                 'status' => $newStatus,
             ], $announcement));
 
@@ -155,9 +199,14 @@ class AnnouncementController extends Controller
     public function destroy(Announcement $announcement): RedirectResponse
     {
         $title = $announcement->title;
+        $imagePath = $announcement->image;
 
-        DB::transaction(function () use ($announcement, $title) {
+        DB::transaction(function () use ($announcement, $title, $imagePath) {
             $announcement->delete();
+
+            if (! empty($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
 
             AuditLog::create([
                 'user_id' => Auth::id(),

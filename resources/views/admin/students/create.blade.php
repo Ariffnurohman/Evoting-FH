@@ -70,14 +70,17 @@
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
                     </div>
 
-                    <!-- Email Opsional -->
+                    <!-- Email Wajib -->
                     <div>
                         <label for="email" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Email <span class="text-slate-400 font-normal">(Opsional)</span>
+                            Email Kampus <span class="text-red-500">*</span>
                         </label>
-                        <input id="email" type="email" name="email" value="{{ old('email') }}"
-                            placeholder="mahasiswa@contoh.ac.id"
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                            placeholder="2310631170001@student.unsika.ac.id"
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none">
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            Wajib menggunakan email resmi <strong>@student.unsika.ac.id</strong>.
+                        </p>
                     </div>
 
                     <!-- Nomor Telepon Opsional -->

@@ -75,11 +75,16 @@ class VotingService
 
     /**
      * Menyimpan suara pemilih secara atomik dengan pemisahan identitas dan surat suara.
+     * Mendukung Kotak Kosong otomatis khusus BEM saat kandidat terverifikasi < 2.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function castVote(User $user, Election $election, int $candidateId): void
-    {
+    public function castVote(
+        User $user,
+        Election $election,
+        ?int $candidateId,
+        bool $isBlankVote = false
+    ): void {
         $this->ensureStudentEligible($user);
 
         if (! $this->isElectionOpen($election)) {
@@ -88,19 +93,45 @@ class VotingService
             ]);
         }
 
-        $candidate = Candidate::where('id', $candidateId)
-            ->where('election_id', $election->id)
-            ->where('status', 'verified')
-            ->first();
+        $candidate = null;
 
-        if (! $candidate) {
-            throw ValidationException::withMessages([
-                'candidate_id' => 'Kandidat yang dipilih tidak valid atau belum terverifikasi.',
-            ]);
+        if ($isBlankVote) {
+            if ($election->type !== 'bem') {
+                throw ValidationException::withMessages([
+                    'candidate_id' => 'Opsi Kotak Kosong hanya tersedia untuk pemilihan BEM.',
+                ]);
+            }
+
+            $verifiedCount = Candidate::where('election_id', $election->id)
+                ->where('status', 'verified')
+                ->count();
+
+            if ($verifiedCount >= 2) {
+                throw ValidationException::withMessages([
+                    'candidate_id' => 'Opsi Kotak Kosong tidak berlaku karena pasangan calon BEM terverifikasi sudah berjumlah 2 atau lebih.',
+                ]);
+            }
+        } else {
+            if (! $candidateId) {
+                throw ValidationException::withMessages([
+                    'candidate_id' => 'Kandidat yang dipilih tidak valid.',
+                ]);
+            }
+
+            $candidate = Candidate::where('id', $candidateId)
+                ->where('election_id', $election->id)
+                ->where('status', 'verified')
+                ->first();
+
+            if (! $candidate) {
+                throw ValidationException::withMessages([
+                    'candidate_id' => 'Kandidat yang dipilih tidak valid atau belum terverifikasi.',
+                ]);
+            }
         }
 
         try {
-            DB::transaction(function () use ($user, $election, $candidate) {
+            DB::transaction(function () use ($user, $election, $candidate, $isBlankVote) {
                 // Kunci baris pengguna untuk mencegah request voting bersamaan (race condition)
                 $lockedUser = User::with('student')->where('id', $user->id)->lockForUpdate()->first();
 
@@ -131,6 +162,19 @@ class VotingService
                     ]);
                 }
 
+                // Cek ulang jumlah kandidat terverifikasi di dalam transaksi untuk mencegah race condition
+                if ($isBlankVote) {
+                    $verifiedCountLocked = Candidate::where('election_id', $election->id)
+                        ->where('status', 'verified')
+                        ->count();
+
+                    if ($verifiedCountLocked >= 2) {
+                        throw ValidationException::withMessages([
+                            'candidate_id' => 'Opsi Kotak Kosong tidak berlaku karena pasangan calon BEM terverifikasi sudah berjumlah 2 atau lebih.',
+                        ]);
+                    }
+                }
+
                 // 1. Catat partisipasi pemilih (identitas pemilih + pemilihan, TANPA candidate_id)
                 VoterParticipation::create([
                     'user_id' => $lockedUser->id,
@@ -138,14 +182,14 @@ class VotingService
                     'voted_at' => now(),
                 ]);
 
-                // 2. Simpan surat suara anonim (pemilihan + kandidat, TANPA user_id)
+                // 2. Simpan surat suara anonim (TANPA user_id dan TANPA created_at)
                 Ballot::create([
                     'election_id' => $election->id,
-                    'candidate_id' => $candidate->id,
-                    'created_at' => now(),
+                    'candidate_id' => $isBlankVote ? null : $candidate?->id,
+                    'is_blank_vote' => $isBlankVote,
                 ]);
 
-                // 3. Catat log partisipasi tanpa menyebutkan kandidat yang dipilih
+                // 3. Catat log partisipasi tanpa menyebutkan pilihan spesifik
                 $electionLabel = strtoupper($election->type);
                 AuditLog::create([
                     'user_id' => $lockedUser->id,

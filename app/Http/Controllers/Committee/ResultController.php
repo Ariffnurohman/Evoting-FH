@@ -28,6 +28,8 @@ class ResultController extends Controller
 
         return view('committee.results.index', compact(
             'activeVotersCount',
+            'bemElection',
+            'blmElection',
             'bemRecap',
             'blmRecap'
         ));

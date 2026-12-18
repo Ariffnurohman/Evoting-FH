@@ -16,8 +16,10 @@ use App\Http\Controllers\Committee\ResultController as CommitteeResultController
 use App\Http\Controllers\PublicPortalController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\Student\VotingController as StudentVotingController;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Route;
 
+Schedule::command('elections:send-reminders')->everyFiveMinutes();
 // Portal Publik Pengunjung (Jadwal, Hitung Mundur, Kandidat & Hasil Resmi Setelah Disahkan)
 Route::get('/', [PublicPortalController::class, 'index'])->name('home');
 
@@ -90,6 +92,13 @@ Route::middleware('auth')->group(function () {
                 ->name('announcements.toggle');
 
             Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
+
+            Route::get('/elections/{election}/pleno', [AdminElectionController::class, 'pleno'])
+                ->name('elections.pleno');
+            Route::post('/elections/{election}/publish-pleno', [AdminElectionController::class, 'publishPleno'])
+                ->name('elections.publish-pleno');
+            Route::post('/elections/{election}/unpublish-pleno', [AdminElectionController::class, 'unpublishPleno'])
+                ->name('elections.unpublish-pleno');
         });
 
     // Grup Route Panitia
@@ -144,6 +153,6 @@ Route::middleware('auth')->group(function () {
                 ->name('voting.blm.store');
         });
 
-        Route::get('/live-count', [App\Http\Controllers\PublicPortalController::class, 'liveCount'])
-    ->name('public.live-count');
+    Route::get('/live-count', [PublicPortalController::class, 'liveCount'])
+        ->name('public.live-count');
 });

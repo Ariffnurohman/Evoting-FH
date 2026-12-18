@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreElectionRequest;
 use App\Http\Requests\Admin\UpdateElectionRequest;
 use App\Models\AuditLog;
 use App\Models\Election;
+use App\Services\ElectionResultService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,6 +18,10 @@ use Illuminate\View\View;
 
 class ElectionController extends Controller
 {
+    public function __construct(
+        protected ElectionResultService $resultService
+    ) {}
+
     /**
      * Menampilkan daftar periode dan jadwal pemilihan BEM & BLM.
      */
@@ -175,6 +180,61 @@ class ElectionController extends Controller
 
         return redirect()->route('admin.elections.index')
             ->with('status', "Status {$election->name} berhasil diubah menjadi {$label}.");
+    }
+
+    /**
+     * Halaman rekapitulasi pleno Admin (menampilkan jumlah suara + persentase).
+     */
+    public function pleno(Election $election): View
+    {
+        $activeVotersCount = $this->resultService->getActiveVotersCount();
+        $recap = $this->resultService->getRecapitulation($election, $activeVotersCount);
+
+        return view('admin.elections.pleno', compact('election', 'recap', 'activeVotersCount'));
+    }
+
+    /**
+     * Mengesahkan hasil pleno agar persentase tampil di portal publik.
+     */
+    public function publishPleno(Election $election): RedirectResponse
+    {
+        if ($election->status !== 'closed') {
+            return back()->with('error', 'Pemilihan harus ditutup (Closed) terlebih dahulu sebelum hasil pleno disahkan.');
+        }
+
+        DB::transaction(function () use ($election) {
+            $election->update([
+                'results_published_at' => $election->results_published_at ?? now(),
+            ]);
+
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'activity' => 'publish_pleno_results',
+                'description' => "Admin mengesahkan hasil pleno pemilihan " . strtoupper($election->type) . ": {$election->name}.",
+            ]);
+        });
+
+        return back()->with('status', "Hasil pleno \"{$election->name}\" resmi disahkan. Persentase kini tampil di Portal Publik.");
+    }
+
+    /**
+     * Menarik kembali publikasi hasil pleno (hanya jika diperlukan koreksi).
+     */
+    public function unpublishPleno(Election $election): RedirectResponse
+    {
+        DB::transaction(function () use ($election) {
+            $election->update([
+                'results_published_at' => null,
+            ]);
+
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'activity' => 'unpublish_pleno_results',
+                'description' => "Admin menarik kembali publikasi hasil pleno pemilihan " . strtoupper($election->type) . ": {$election->name}.",
+            ]);
+        });
+
+        return back()->with('status', "Publikasi hasil pleno \"{$election->name}\" berhasil ditarik kembali.");
     }
 
     /**

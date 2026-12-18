@@ -17,8 +17,9 @@ class PublicPortalController extends Controller
     ) {}
 
     /**
-     * Menampilkan Portal Publik E-Voting BEM & BLM Fakultas Hukum.
-     * Menampilkan rekap saat pemilihan berlangsung (live) atau setelah ditutup & disahkan.
+     * Menampilkan Portal Publik E-Voting BEM & BLM FH UNSIKA.
+     * Sesuai ketetapan KPUM: jumlah suara hanya di dashboard Admin untuk pleno.
+     * Portal publik hanya menampilkan persentase jika sudah disahkan/dipublikasikan.
      */
     public function index(): View
     {
@@ -49,14 +50,15 @@ class PublicPortalController extends Controller
             && $blmElection->status === 'closed'
             && $blmElection->results_published_at !== null;
 
-        $isBemLive = $bemElection && $bemElection->status === 'open';
-        $isBlmLive = $blmElection && $blmElection->status === 'open';
+        // Tidak dibuka otomatis saat pemilihan berlangsung (hanya di Admin untuk pleno)
+        $isBemLive = false;
+        $isBlmLive = false;
 
-        $bemRecap = ($isBemPublished || $isBemLive)
+        $bemRecap = $isBemPublished
             ? $this->resultService->getRecapitulation($bemElection, $activeVotersCount)
             : null;
 
-        $blmRecap = ($isBlmPublished || $isBlmLive)
+        $blmRecap = $isBlmPublished
             ? $this->resultService->getRecapitulation($blmElection, $activeVotersCount)
             : null;
 
@@ -85,42 +87,37 @@ class PublicPortalController extends Controller
     }
 
     /**
-     * Endpoint JSON untuk memperbarui persentase & perolehan suara secara real-time.
+     * Endpoint JSON publik: hanya mengirim persentase (tanpa angka suara mentah)
+     * dan hanya aktif jika pemilihan sudah disahkan/dipublikasikan oleh Admin.
      */
     public function liveCount(): JsonResponse
     {
         $activeVotersCount = $this->resultService->getActiveVotersCount();
 
-        $buildPayload = function (string $type): ?array {
+        $buildPayload = function (string $type) use ($activeVotersCount): ?array {
             $election = Election::where('type', $type)->latest('id')->first();
-            if (!$election) {
+            if (! $election) {
                 return null;
             }
 
             $isPublished = $election->status === 'closed' && $election->results_published_at !== null;
-            $isLive = $election->status === 'open';
-
-            if (!$isPublished && !$isLive) {
+            if (! $isPublished) {
                 return null;
             }
 
             $recap = $this->resultService->getRecapitulation($election, $activeVotersCount);
-            if (!$recap) {
+            if (! $recap) {
                 return null;
             }
 
             return [
-                'is_live' => $isLive && !$isPublished,
-                'is_published' => $isPublished,
-                'total_ballots' => (int) ($recap['totalBallots'] ?? 0),
+                'is_published' => true,
                 'participation_rate' => $recap['participationRate'] ?? 0,
                 'updated_at' => now()->translatedFormat('H:i:s') . ' WIB',
                 'candidates' => collect($recap['candidates'] ?? [])->map(function ($c) use ($recap) {
-                    $votes = (int) ($c->votes_count ?? 0);
                     return [
                         'id' => $c->id,
                         'number' => str_pad((string) $c->candidate_number, 2, '0', STR_PAD_LEFT),
-                        'votes' => $votes,
                         'percentage' => (float) ($c->vote_percentage ?? 0),
                         'is_leading' => ((int) ($recap['totalBallots'] ?? 0)) > 0
                             && (($recap['leadingCandidateId'] ?? null) === $c->id),

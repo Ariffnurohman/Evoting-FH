@@ -5,6 +5,10 @@
 @section('page_subtitle', 'Pilih satu pasangan calon Ketua & Wakil Ketua BEM. Pilihan Anda bersifat rahasia dan tidak dapat diubah setelah dikirim.')
 
 @section('content')
+    @php
+        $showBlankBallot = $showBlankBallot ?? ($candidates->count() < 2);
+    @endphp
+
     <!-- Banner Informasi Pemilih & Jaminan Anonimitas -->
     <div class="bg-[#0B1F3A] text-white rounded-2xl p-5 sm:p-6 border border-[#C9A227]/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -23,6 +27,19 @@
         </div>
     </div>
 
+    @if ($showBlankBallot)
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 px-5 py-4 text-xs sm:text-sm text-amber-900 flex items-start gap-3">
+            <span class="mt-0.5 w-2.5 h-2.5 rounded-full bg-[#0B1F3A] shrink-0"></span>
+            <div>
+                <p class="font-bold text-[#0B1F3A]">Mode Kotak Kosong Aktif Otomatis</p>
+                <p class="mt-0.5">
+                    Karena jumlah pasangan calon BEM terverifikasi kurang dari 2 (saat ini {{ $candidates->count() }} paslon),
+                    opsi <strong>Kotak Kosong</strong> tersedia dan dapat Anda pilih sebagai surat suara sah.
+                </p>
+            </div>
+        </div>
+    @endif
+
     @if ($errors->any())
         <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-700">
             <p class="font-bold mb-1">Terjadi Kesalahan:</p>
@@ -34,7 +51,7 @@
         </div>
     @endif
 
-    <!-- Daftar Kartu Pasangan Calon BEM -->
+    <!-- Daftar Kartu Pasangan Calon BEM & Kotak Kosong (jika < 2) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach ($candidates as $candidate)
             @php
@@ -86,7 +103,7 @@
                 <!-- Tombol Pilih Paslon -->
                 <div class="px-6 pb-6">
                     <button type="button"
-                            onclick="openConfirmVoteModal({{ $candidate->id }}, '{{ $formattedNumber }}', {{ \Illuminate\Support\Js::from($chairman) }}, {{ \Illuminate\Support\Js::from($viceChairman) }})"
+                            onclick="openConfirmVoteModal({{ \Illuminate\Support\Js::from($candidate->id) }}, '{{ $formattedNumber }}', {{ \Illuminate\Support\Js::from($chairman) }}, {{ \Illuminate\Support\Js::from($viceChairman) }}, false)"
                             class="w-full py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
                         <span>Pilih Paslon No. {{ $formattedNumber }}</span>
                         <span class="w-2 h-2 rounded-full bg-[#C9A227]"></span>
@@ -94,6 +111,43 @@
                 </div>
             </div>
         @endforeach
+
+        @if ($showBlankBallot)
+            <div class="bg-white rounded-2xl border-2 border-dashed border-[#0B1F3A]/50 hover:border-[#C9A227] shadow-sm overflow-hidden flex flex-col justify-between transition">
+                <div>
+                    <div class="relative bg-[#0B1F3A] p-6 text-center">
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-lg bg-[#C9A227] text-[#0B1F3A] font-extrabold text-xs shadow">
+                            Otomatis (&lt; 2 Paslon)
+                        </span>
+
+                        <div class="w-28 h-28 rounded-2xl bg-white/10 border-2 border-dashed border-[#C9A227] text-[#C9A227] flex items-center justify-center mx-auto mt-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="p-6 space-y-3">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Opsi Surat Suara</p>
+                            <p class="text-lg font-bold text-[#0B1F3A]">Kotak Kosong</p>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Ditampilkan otomatis karena jumlah pasangan calon BEM terverifikasi kurang dari 2. Memilih Kotak Kosong akan tercatat sebagai suara sah pada rekapitulasi.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="px-6 pb-6">
+                    <button type="button"
+                            onclick="openConfirmVoteModal('blank', 'KK', 'Kotak Kosong', 'Tidak Ada Pasangan Calon', true)"
+                            class="w-full py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Pilih Kotak Kosong</span>
+                        <span class="w-2 h-2 rounded-full bg-[#C9A227]"></span>
+                    </button>
+                </div>
+            </div>
+        @endif
     </div>
 
     <div class="pt-2">
@@ -148,7 +202,9 @@
                         No. Urut 01
                     </span>
                     <p id="confirmChairmanName" class="text-base font-bold text-[#0B1F3A] pt-1"></p>
-                    <p class="text-xs text-slate-500">Wakil Ketua: <span id="confirmViceChairmanName" class="font-semibold text-slate-700"></span></p>
+                    <p id="confirmViceRow" class="text-xs text-slate-500">
+                        Wakil Ketua: <span id="confirmViceChairmanName" class="font-semibold text-slate-700"></span>
+                    </p>
                 </div>
 
                 <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800 leading-relaxed">
@@ -189,12 +245,19 @@
         modal.classList.remove('flex');
     }
 
-    function openConfirmVoteModal(candidateId, number, chairman, viceChairman) {
+    function openConfirmVoteModal(candidateId, number, chairman, viceChairman, isBlank = false) {
         const modal = document.getElementById('confirmVoteModal');
+        const viceRow = document.getElementById('confirmViceRow');
+
         document.getElementById('selectedCandidateId').value = candidateId;
-        document.getElementById('confirmCandidateNumber').textContent = 'No. Urut ' + number;
+        document.getElementById('confirmCandidateNumber').textContent = isBlank ? 'Kotak Kosong' : ('No. Urut ' + number);
         document.getElementById('confirmChairmanName').textContent = chairman;
         document.getElementById('confirmViceChairmanName').textContent = viceChairman;
+
+        if (viceRow) {
+            viceRow.classList.toggle('hidden', Boolean(isBlank));
+        }
+
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }

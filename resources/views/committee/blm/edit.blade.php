@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Paslon BLM')
-@section('page_title', 'Edit Pasangan Calon BLM')
-@section('page_subtitle', 'Perbarui data pasangan calon Ketua & Wakil Ketua BLM sebelum pemilihan dibuka.')
+@section('title', 'Edit Calon Anggota BLM')
+@section('page_title', 'Edit Calon Anggota BLM')
+@section('page_subtitle', 'Perbarui data calon anggota BLM (perorangan) sebelum pemilihan dibuka.')
 
 @section('content')
     <div class="max-w-3xl">
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="bg-[#0B1F3A] px-6 py-4 flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">Edit Paslon BLM No. Urut {{ str_pad((string) $candidate->candidate_number, 2, '0', STR_PAD_LEFT) }}</h2>
+                <h2 class="text-sm font-bold text-white">Edit Calon Anggota BLM No. Urut {{ str_pad((string) $candidate->candidate_number, 2, '0', STR_PAD_LEFT) }}</h2>
                 <a href="{{ route('committee.blm.candidates.index') }}" class="text-xs text-[#C9A227] hover:underline font-semibold">
                     &larr; Kembali ke Daftar
                 </a>
@@ -47,49 +47,34 @@
                         >
                     </div>
 
-                    <!-- Ganti / Crop Foto Pasangan Calon -->
+                    <!-- Ganti / Crop Foto Calon Anggota -->
                     @include('committee.partials.photo-cropper', [
                         'existingPhotoUrl' => $candidate->photo ? asset('storage/' . $candidate->photo) : null,
-                        'label' => 'Foto Pasangan Calon BLM',
+                        'label' => 'Foto Calon Anggota BLM',
                         'isEdit' => true,
                     ])
                 </div>
 
-                <!-- Nama Calon Ketua & Wakil Ketua BLM -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label for="chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Nama Calon Ketua BLM <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            id="chairman_name"
-                            type="text"
-                            name="chairman_name"
-                            value="{{ old('chairman_name', $candidate->chairman_name ?? $candidate->name) }}"
-                            required
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
-                    </div>
-
-                    <div>
-                        <label for="vice_chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Nama Calon Wakil Ketua BLM <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            id="vice_chairman_name"
-                            type="text"
-                            name="vice_chairman_name"
-                            value="{{ old('vice_chairman_name', $candidate->vice_chairman_name) }}"
-                            required
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
-                    </div>
+                <!-- Nama Calon Anggota BLM (Perorangan) -->
+                <div>
+                    <label for="chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        Nama Calon Anggota BLM <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="chairman_name"
+                        type="text"
+                        name="chairman_name"
+                        value="{{ old('chairman_name', $candidate->chairman_name ?? $candidate->name) }}"
+                        required
+                        placeholder="Nama lengkap calon anggota BLM"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
+                    >
                 </div>
 
                 <!-- Visi -->
                 <div>
                     <label for="vision" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Visi Pasangan Calon BLM <span class="text-red-500">*</span>
+                        Visi Calon Anggota BLM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="vision"
@@ -103,7 +88,7 @@
                 <!-- Misi -->
                 <div>
                     <label for="mission" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Misi Pasangan Calon BLM <span class="text-red-500">*</span>
+                        Misi Calon Anggota BLM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="mission"

@@ -15,7 +15,15 @@ class Ballot extends Model
     protected $fillable = [
         'election_id',
         'candidate_id',
+        'is_blank_vote',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_blank_vote' => 'boolean',
+        ];
+    }
 
     public function election(): BelongsTo
     {

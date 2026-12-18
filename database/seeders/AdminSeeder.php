@@ -11,13 +11,11 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@evoting.test'],
+            ['email' => 'kpumfhunsika02@gmail.com'],
             [
-                'nim' => null,
-                'name' => 'Administrator',
-                'password' => Hash::make('admin12345'),
+                'name' => 'Admin KPUM FH UNSIKA',
                 'role' => 'admin',
-                'is_active' => true,
+                'password' => Hash::make('password1234'),
             ]
         );
     }

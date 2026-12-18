@@ -36,7 +36,7 @@ class BlmCandidateController extends Controller
     }
 
     /**
-     * Menampilkan daftar pasangan calon Ketua & Wakil Ketua BLM.
+     * Menampilkan daftar calon anggota BLM (perorangan).
      */
     public function index(): View
     {
@@ -52,7 +52,7 @@ class BlmCandidateController extends Controller
     }
 
     /**
-     * Menampilkan formulir tambah pasangan calon Ketua & Wakil Ketua BLM.
+     * Menampilkan formulir tambah calon anggota BLM (perorangan).
      */
     public function create(): View|RedirectResponse
     {
@@ -74,7 +74,7 @@ class BlmCandidateController extends Controller
     }
 
     /**
-     * Menyimpan pasangan calon Ketua & Wakil Ketua BLM baru ke database.
+     * Menyimpan calon anggota BLM baru ke database (perorangan).
      */
     public function store(StoreBlmCandidateRequest $request): RedirectResponse
     {
@@ -92,15 +92,15 @@ class BlmCandidateController extends Controller
             $photoPath = $request->file('photo')->store('candidates/blm', 'public');
         }
 
-        $pairName = "{$validated['chairman_name']} & {$validated['vice_chairman_name']}";
+        $candidateName = $validated['chairman_name'];
 
-        DB::transaction(function () use ($blmElection, $validated, $photoPath, $pairName) {
+        DB::transaction(function () use ($blmElection, $validated, $photoPath, $candidateName) {
             $candidate = Candidate::create([
                 'election_id' => $blmElection->id,
                 'candidate_number' => $validated['candidate_number'],
-                'name' => $pairName,
-                'chairman_name' => $validated['chairman_name'],
-                'vice_chairman_name' => $validated['vice_chairman_name'],
+                'name' => $candidateName,
+                'chairman_name' => $candidateName,
+                'vice_chairman_name' => null,
                 'photo' => $photoPath,
                 'vision' => $validated['vision'],
                 'mission' => $validated['mission'],
@@ -110,16 +110,16 @@ class BlmCandidateController extends Controller
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'create_blm_candidate',
-                'description' => "Panitia menambahkan Paslon BLM No. {$candidate->candidate_number}: {$pairName}.",
+                'description' => "Panitia menambahkan Calon Anggota BLM No. {$candidate->candidate_number}: {$candidateName}.",
             ]);
         });
 
         return redirect()->route('committee.blm.candidates.index')
-            ->with('status', "Pasangan calon BLM No. Urut {$validated['candidate_number']} ({$pairName}) berhasil ditambahkan.");
+            ->with('status', "Calon Anggota BLM No. Urut {$validated['candidate_number']} ({$candidateName}) berhasil ditambahkan.");
     }
 
     /**
-     * Menampilkan formulir edit pasangan calon Ketua & Wakil Ketua BLM.
+     * Menampilkan formulir edit calon anggota BLM (perorangan).
      */
     public function edit(Candidate $candidate): View|RedirectResponse
     {
@@ -135,7 +135,7 @@ class BlmCandidateController extends Controller
     }
 
     /**
-     * Memperbarui data pasangan calon Ketua & Wakil Ketua BLM.
+     * Memperbarui data calon anggota BLM (perorangan).
      */
     public function update(UpdateBlmCandidateRequest $request, Candidate $candidate): RedirectResponse
     {
@@ -157,14 +157,14 @@ class BlmCandidateController extends Controller
             $photoPath = $request->file('photo')->store('candidates/blm', 'public');
         }
 
-        $pairName = "{$validated['chairman_name']} & {$validated['vice_chairman_name']}";
+        $candidateName = $validated['chairman_name'];
 
-        DB::transaction(function () use ($candidate, $validated, $photoPath, $pairName) {
+        DB::transaction(function () use ($candidate, $validated, $photoPath, $candidateName) {
             $candidate->update([
                 'candidate_number' => $validated['candidate_number'],
-                'name' => $pairName,
-                'chairman_name' => $validated['chairman_name'],
-                'vice_chairman_name' => $validated['vice_chairman_name'],
+                'name' => $candidateName,
+                'chairman_name' => $candidateName,
+                'vice_chairman_name' => null,
                 'photo' => $photoPath,
                 'vision' => $validated['vision'],
                 'mission' => $validated['mission'],
@@ -173,16 +173,16 @@ class BlmCandidateController extends Controller
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'update_blm_candidate',
-                'description' => "Panitia memperbarui data Paslon BLM No. {$candidate->candidate_number}: {$pairName}.",
+                'description' => "Panitia memperbarui data Calon Anggota BLM No. {$candidate->candidate_number}: {$candidateName}.",
             ]);
         });
 
         return redirect()->route('committee.blm.candidates.index')
-            ->with('status', "Data Pasangan Calon BLM No. Urut {$validated['candidate_number']} berhasil diperbarui.");
+            ->with('status', "Data Calon Anggota BLM No. Urut {$validated['candidate_number']} berhasil diperbarui.");
     }
 
     /**
-     * Mengubah status verifikasi pasangan calon BLM (verified <-> pending).
+     * Mengubah status verifikasi calon anggota BLM (verified <-> pending).
      */
     public function toggleVerification(Candidate $candidate): RedirectResponse
     {
@@ -203,20 +203,20 @@ class BlmCandidateController extends Controller
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => $newStatus === 'verified' ? 'verify_blm_candidate' : 'unverify_blm_candidate',
-                'description' => "Panitia {$actionLabel} Paslon BLM No. {$candidate->candidate_number}: {$candidate->name}.",
+                'description' => "Panitia {$actionLabel} Calon Anggota BLM No. {$candidate->candidate_number}: {$candidate->name}.",
             ]);
         });
 
         $statusMessage = $newStatus === 'verified'
-            ? "Paslon BLM No. Urut {$candidate->candidate_number} resmi diverifikasi dan siap tampil di bilik suara."
-            : "Verifikasi Paslon BLM No. Urut {$candidate->candidate_number} dibatalkan (status: Menunggu Verifikasi).";
+            ? "Calon Anggota BLM No. Urut {$candidate->candidate_number} resmi diverifikasi dan siap tampil di bilik suara."
+            : "Verifikasi Calon Anggota BLM No. Urut {$candidate->candidate_number} dibatalkan (status: Menunggu Verifikasi).";
 
         return redirect()->route('committee.blm.candidates.index')
             ->with('status', $statusMessage);
     }
 
     /**
-     * Menghapus pasangan calon BLM (hanya sebelum pemilihan dibuka).
+     * Menghapus calon anggota BLM (hanya sebelum pemilihan dibuka).
      */
     public function destroy(Candidate $candidate): RedirectResponse
     {
@@ -229,16 +229,16 @@ class BlmCandidateController extends Controller
         }
 
         $candidateNumber = $candidate->candidate_number;
-        $pairName = $candidate->name;
+        $candidateName = $candidate->name;
         $photoPath = $candidate->photo;
 
-        DB::transaction(function () use ($candidate, $candidateNumber, $pairName) {
+        DB::transaction(function () use ($candidate, $candidateNumber, $candidateName) {
             $candidate->delete();
 
             AuditLog::create([
                 'user_id' => Auth::id(),
                 'activity' => 'delete_blm_candidate',
-                'description' => "Panitia menghapus Paslon BLM No. {$candidateNumber}: {$pairName}.",
+                'description' => "Panitia menghapus Calon Anggota BLM No. {$candidateNumber}: {$candidateName}.",
             ]);
         });
 
@@ -247,6 +247,6 @@ class BlmCandidateController extends Controller
         }
 
         return redirect()->route('committee.blm.candidates.index')
-            ->with('status', "Paslon BLM No. Urut {$candidateNumber} ({$pairName}) berhasil dihapus.");
+            ->with('status', "Calon Anggota BLM No. Urut {$candidateNumber} ({$candidateName}) berhasil dihapus.");
     }
 }

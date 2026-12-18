@@ -46,12 +46,15 @@ class VotingController extends Controller
             ->orderBy('candidate_number')
             ->get();
 
-        if ($candidates->isEmpty()) {
+        // Kotak Kosong aktif otomatis jika pasangan calon BEM terverifikasi < 2
+        $showBlankBallot = $candidates->count() < 2;
+
+        if ($candidates->isEmpty() && ! $showBlankBallot) {
             return redirect()->route('student.dashboard')
                 ->with('error', 'Belum ada pasangan calon BEM terverifikasi yang dapat dipilih.');
         }
 
-        return view('student.voting.bem', compact('user', 'bemElection', 'candidates'));
+        return view('student.voting.bem', compact('user', 'bemElection', 'candidates', 'showBlankBallot'));
     }
 
     /**
@@ -67,14 +70,44 @@ class VotingController extends Controller
                 ->with('error', 'Periode pemilihan Ketua & Wakil Ketua BEM tidak ditemukan.');
         }
 
+        $selection = $request->validated('candidate_id');
+        $isBlankVote = $selection === 'blank';
+
+        $verifiedCount = Candidate::where('election_id', $bemElection->id)
+            ->where('status', 'verified')
+            ->count();
+
+        if ($isBlankVote && $verifiedCount >= 2) {
+            return back()
+                ->withInput()
+                ->with('error', 'Opsi Kotak Kosong tidak berlaku karena pasangan calon BEM terverifikasi sudah berjumlah 2 atau lebih.');
+        }
+
+        if (! $isBlankVote) {
+            $isValidCandidate = Candidate::where('election_id', $bemElection->id)
+                ->where('status', 'verified')
+                ->where('id', (int) $selection)
+                ->exists();
+
+            if (! $isValidCandidate) {
+                return back()
+                    ->withInput()
+                    ->with('error', 'Pilihan pasangan calon BEM tidak valid atau belum terverifikasi.');
+            }
+        }
+
         $this->votingService->castVote(
-            $user,
-            $bemElection,
-            (int) $request->validated('candidate_id')
+            user: $user,
+            election: $bemElection,
+            candidateId: $isBlankVote ? null : (int) $selection,
+            isBlankVote: $isBlankVote
         );
 
-        return redirect()->route('student.dashboard')
-            ->with('status', 'Terima kasih! Suara Anda pada Pemilihan Ketua & Wakil Ketua BEM telah berhasil direkam secara rahasia.');
+        $message = $isBlankVote
+            ? 'Terima kasih! Suara Kotak Kosong Anda pada Pemilihan Ketua & Wakil Ketua BEM telah berhasil direkam secara rahasia.'
+            : 'Terima kasih! Suara Anda pada Pemilihan Ketua & Wakil Ketua BEM telah berhasil direkam secara rahasia.';
+
+        return redirect()->route('student.dashboard')->with('status', $message);
     }
 
     /**
@@ -127,9 +160,10 @@ class VotingController extends Controller
         }
 
         $this->votingService->castVote(
-            $user,
-            $blmElection,
-            (int) $request->validated('candidate_id')
+            user: $user,
+            election: $blmElection,
+            candidateId: (int) $request->validated('candidate_id'),
+            isBlankVote: false
         );
 
         return redirect()->route('student.dashboard')

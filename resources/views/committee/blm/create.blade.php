@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Paslon BLM')
-@section('page_title', 'Tambah Pasangan Calon BLM')
-@section('page_subtitle', 'Lengkapi nomor urut, nama calon Ketua & Wakil Ketua BLM, foto resmi, serta visi dan misi.')
+@section('title', 'Tambah Calon Anggota BLM')
+@section('page_title', 'Tambah Calon Anggota BLM')
+@section('page_subtitle', 'Lengkapi nomor urut, nama lengkap calon anggota BLM, foto resmi, serta visi dan misi.')
 
 @section('content')
     <div class="max-w-3xl">
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="bg-[#0B1F3A] px-6 py-4 flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">Formulir Pendaftaran Paslon BLM — {{ $blmElection->name }}</h2>
+                <h2 class="text-sm font-bold text-white">Formulir Pendaftaran Calon Anggota BLM — {{ $blmElection->name }}</h2>
                 <a href="{{ route('committee.blm.candidates.index') }}" class="text-xs text-[#C9A227] hover:underline font-semibold">
                     &larr; Kembali ke Daftar
                 </a>
@@ -46,57 +46,40 @@
                         >
                     </div>
 
-                    <!-- Foto Pasangan Calon + Editor Crop -->
+                    <!-- Foto Calon Anggota + Editor Crop -->
                     @include('committee.partials.photo-cropper', [
-                        'label' => 'Foto Pasangan Calon BLM',
+                        'label' => 'Foto Calon Anggota BLM',
                         'isEdit' => false,
                     ])
                 </div>
 
-                <!-- Nama Calon Ketua & Wakil Ketua BLM -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label for="chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Nama Calon Ketua BLM <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            id="chairman_name"
-                            type="text"
-                            name="chairman_name"
-                            value="{{ old('chairman_name') }}"
-                            required
-                            placeholder="Nama lengkap calon Ketua BLM"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
-                    </div>
-
-                    <div>
-                        <label for="vice_chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                            Nama Calon Wakil Ketua BLM <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            id="vice_chairman_name"
-                            type="text"
-                            name="vice_chairman_name"
-                            value="{{ old('vice_chairman_name') }}"
-                            required
-                            placeholder="Nama lengkap calon Wakil Ketua BLM"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
-                        >
-                    </div>
+                <!-- Nama Calon Anggota BLM (Perorangan) -->
+                <div>
+                    <label for="chairman_name" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+                        Nama Calon Anggota BLM <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        id="chairman_name"
+                        type="text"
+                        name="chairman_name"
+                        value="{{ old('chairman_name') }}"
+                        required
+                        placeholder="Nama lengkap calon anggota BLM"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
+                    >
                 </div>
 
                 <!-- Visi -->
                 <div>
                     <label for="vision" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Visi Pasangan Calon BLM <span class="text-red-500">*</span>
+                        Visi Calon Anggota BLM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="vision"
                         name="vision"
                         rows="3"
                         required
-                        placeholder="Tuliskan visi pasangan calon Ketua & Wakil Ketua BLM..."
+                        placeholder="Tuliskan visi calon anggota BLM..."
                         class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                     >{{ old('vision') }}</textarea>
                 </div>
@@ -104,14 +87,14 @@
                 <!-- Misi -->
                 <div>
                     <label for="mission" class="block text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
-                        Misi Pasangan Calon BLM <span class="text-red-500">*</span>
+                        Misi Calon Anggota BLM <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         id="mission"
                         name="mission"
                         rows="5"
                         required
-                        placeholder="Tuliskan poin-poin misi pasangan calon Ketua & Wakil Ketua BLM..."
+                        placeholder="Tuliskan poin-poin misi calon anggota BLM..."
                         class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 focus:outline-none"
                     >{{ old('mission') }}</textarea>
                 </div>
@@ -123,7 +106,7 @@
                     </a>
                     <button type="submit"
                             class="px-6 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-[#132F56] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-                        Simpan Paslon BLM
+                        Simpan Calon BLM
                     </button>
                 </div>
             </form>
